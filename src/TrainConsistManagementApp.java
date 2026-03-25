@@ -1,55 +1,40 @@
 import java.util.*;
 import java.util.stream.Collectors;
 
-class Bogie {
-    private String name;
-    private int capacity;
+public class TrainConsistManagementApp {
 
-    // Constructor
-    public Bogie(String name, int capacity) {
-        this.name = name;
-        this.capacity = capacity;
-    }
+    public static void main(String[] args) {
 
-    // Getters
-    public String getName() {
-        return name;
-    }
+        List<Bogie> bogies = Arrays.asList(
+                new Bogie("Sleeper", 72),
+                new Bogie("AC Chair", 50),
+                new Bogie("Sleeper", 72)
+        );
 
-    public int getCapacity() {
-        return capacity;
-    }
+        Map<String, List<Bogie>> grouped =
+                bogies.stream()
+                        .collect(Collectors.groupingBy(Bogie::getType));
 
-    // Display method
-    public void display() {
-        System.out.println(name + " Bogie - Capacity: " + capacity);
+        grouped.forEach((k, v) -> {
+            System.out.println(k + " -> " + v);
+        });
     }
 }
 
-public class TrainConsistManagementApp {
-    public static void main(String[] args) {
+class Bogie {
+    private String type;
+    private int capacity;
 
-        // Original bogie list (same as UC7)
-        List<Bogie> bogieList = new ArrayList<>();
-        bogieList.add(new Bogie("Sleeper", 72));
-        bogieList.add(new Bogie("AC Chair", 56));
-        bogieList.add(new Bogie("First Class", 24));
+    public Bogie(String type, int capacity) {
+        this.type = type;
+        this.capacity = capacity;
+    }
 
-        // Filter bogies with capacity > 60 using Stream API
-        List<Bogie> filteredBogies = bogieList.stream()
-                .filter(b -> b.getCapacity() > 60)
-                .collect(Collectors.toList());
+    public String getType() {
+        return type;
+    }
 
-        // Display filtered bogies
-        System.out.println("Filtered Bogies (Capacity > 60):");
-        for (Bogie b : filteredBogies) {
-            b.display();
-        }
-
-        // Verify original list is unchanged
-        System.out.println("\nOriginal Bogie List:");
-        for (Bogie b : bogieList) {
-            b.display();
-        }
+    public String toString() {
+        return type + "(" + capacity + ")";
     }
 }
