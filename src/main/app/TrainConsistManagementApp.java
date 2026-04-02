@@ -1,42 +1,30 @@
 package app;
-import java.util.Scanner;
-
-import java.util.regex.Pattern;
+import java.util.*;
 
 public class TrainConsistManagementApp {
 
-    private static final String TRAIN_REGEX = "TRN-\\d{4}";
-    private static final String CARGO_REGEX = "PET-[A-Z]{2}";
-
-    public static boolean isValidTrainID(String trainId) {
-        return Pattern.matches(TRAIN_REGEX, trainId);
-    }
-
-    public static boolean isValidCargoCode(String cargoCode) {
-        return Pattern.matches(CARGO_REGEX, cargoCode);
+    // Safety validation using Streams
+    public static boolean isTrainSafe(List<GoodsBogie> bogies) {
+        return bogies.stream().allMatch(bogie ->
+                !bogie.getType().equalsIgnoreCase("Cylindrical") ||
+                        bogie.getCargo().equalsIgnoreCase("Petroleum")
+        );
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+        List<GoodsBogie> bogies = new ArrayList<>();
 
-        System.out.print("Enter Train ID: ");
-        String trainId = sc.nextLine();
+        // Sample input
+        bogies.add(new GoodsBogie("Cylindrical", "Petroleum"));
+        bogies.add(new GoodsBogie("Open", "Coal"));
+        bogies.add(new GoodsBogie("Box", "Grain"));
 
-        System.out.print("Enter Cargo Code: ");
-        String cargoCode = sc.nextLine();
+        boolean isSafe = isTrainSafe(bogies);
 
-        if (isValidTrainID(trainId)) {
-            System.out.println("Valid Train ID");
+        if (isSafe) {
+            System.out.println("Train is SAFE");
         } else {
-            System.out.println("Invalid Train ID");
+            System.out.println("Train is NOT SAFE");
         }
-
-        if (isValidCargoCode(cargoCode)) {
-            System.out.println("Valid Cargo Code");
-        } else {
-            System.out.println("Invalid Cargo Code");
-        }
-
-        sc.close();
     }
 }
