@@ -1,5 +1,6 @@
 package test;
-import app.GoodsBogie;
+
+import app.PassengerBogie;
 import app.TrainConsistManagementApp;
 import org.junit.jupiter.api.Test;
 import java.util.*;
@@ -8,48 +9,70 @@ import static org.junit.jupiter.api.Assertions.*;
 class TrainconsistManagementAppTest {
 
     @Test
-    void testSafety_AllBogiesValid() {
-        List<GoodsBogie> bogies = Arrays.asList(
-                new GoodsBogie("Cylindrical", "Petroleum"),
-                new GoodsBogie("Open", "Coal")
+    void testLoopFilteringLogic() {
+        List<PassengerBogie> bogies = Arrays.asList(
+                new PassengerBogie("Sleeper", 72),
+                new PassengerBogie("AC Chair", 50)
         );
 
-        assertTrue(TrainConsistManagementApp.isTrainSafe(bogies));
+        List<PassengerBogie> result = TrainConsistManagementApp.filterWithLoop(bogies);
+
+        assertEquals(1, result.size());
     }
 
     @Test
-    void testSafety_CylindricalWithInvalidCargo() {
-        List<GoodsBogie> bogies = Arrays.asList(
-                new GoodsBogie("Cylindrical", "Coal")
+    void testStreamFilteringLogic() {
+        List<PassengerBogie> bogies = Arrays.asList(
+                new PassengerBogie("Sleeper", 72),
+                new PassengerBogie("AC Chair", 50)
         );
 
-        assertFalse(TrainConsistManagementApp.isTrainSafe(bogies));
+        List<PassengerBogie> result = TrainConsistManagementApp.filterWithStream(bogies);
+
+        assertEquals(1, result.size());
     }
 
     @Test
-    void testSafety_NonCylindricalBogiesAllowed() {
-        List<GoodsBogie> bogies = Arrays.asList(
-                new GoodsBogie("Open", "Coal"),
-                new GoodsBogie("Box", "Grain")
+    void testLoopAndStreamResultsMatch() {
+        List<PassengerBogie> bogies = Arrays.asList(
+                new PassengerBogie("Sleeper", 72),
+                new PassengerBogie("First Class", 80),
+                new PassengerBogie("AC Chair", 50)
         );
 
-        assertTrue(TrainConsistManagementApp.isTrainSafe(bogies));
+        List<PassengerBogie> loopResult = TrainConsistManagementApp.filterWithLoop(bogies);
+        List<PassengerBogie> streamResult = TrainConsistManagementApp.filterWithStream(bogies);
+
+        assertEquals(loopResult.size(), streamResult.size());
     }
 
     @Test
-    void testSafety_MixedBogiesWithViolation() {
-        List<GoodsBogie> bogies = Arrays.asList(
-                new GoodsBogie("Cylindrical", "Petroleum"),
-                new GoodsBogie("Cylindrical", "Coal") // violation
-        );
+    void testExecutionTimeMeasurement() {
+        List<PassengerBogie> bogies = new ArrayList<>();
 
-        assertFalse(TrainConsistManagementApp.isTrainSafe(bogies));
+        for (int i = 0; i < 1000; i++) {
+            bogies.add(new PassengerBogie("Sleeper", i));
+        }
+
+        long start = System.nanoTime();
+        TrainConsistManagementApp.filterWithLoop(bogies);
+        long end = System.nanoTime();
+
+        long elapsed = end - start;
+
+        assertTrue(elapsed > 0);
     }
 
     @Test
-    void testSafety_EmptyBogieList() {
-        List<GoodsBogie> bogies = new ArrayList<>();
+    void testLargeDatasetProcessing() {
+        List<PassengerBogie> bogies = new ArrayList<>();
 
-        assertTrue(TrainConsistManagementApp.isTrainSafe(bogies));
+        for (int i = 0; i < 10000; i++) {
+            bogies.add(new PassengerBogie("Type", i));
+        }
+
+        List<PassengerBogie> result = TrainConsistManagementApp.filterWithStream(bogies);
+
+        assertNotNull(result);
     }
 }
